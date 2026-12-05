@@ -8,8 +8,8 @@ the gun the game starts exactly as before.
 | | |
 |---|---|
 | Tested (2026-12-05) | Steam Deck OLED docked to a 4K TV, SteamOS, Desktop Mode, started from a terminal and from Steam: gun found, calibration (9 targets), driver, white frame drawn by the game, aim (reported accurate), trigger, reload, grenade, start, coin. Player 2 joining through a used gamepad (virtual test pad). Game without the gun unchanged |
-| Gaming Mode (2026-12-05) | Calibration screen shown on the TV, calibration OK (mean error 21 px); a real Steam Controller joined as player 2 and aimed with its gyro. The gun's aim and buttons did not reach the game: another program's serial port scan hung up the gun's port. Fixed (see Troubleshooting); retest pending |
-| Not yet tested | Gaming Mode gun play after that fix; a Steam Machine |
+| Gaming Mode (2026-12-05) | **All checks pass** with the serial port fix: calibration on the TV, the gun as player 1 (aim, trigger, join), a real Steam Controller (2nd gen) as player 2 with gyro aiming, and a fresh handheld start without the gun (Deck controls and gyro on player 1). See *Tested setup* below |
+| Not yet tested | A Steam Machine |
 | Players | The gun is player 1. Gamepads start at player 2 |
 
 ## How it works on SteamOS
@@ -102,6 +102,54 @@ The stick has no use in the game here.
 join. With the game's Steam Input layout (gyro → mouse, as set up on the Deck), the gyro
 aims player 2. In Desktop Mode, a game started from a terminal gets Steam's *desktop*
 controller layout, so the controller sends keyboard and mouse there, not gamepad buttons.
+
+## Tested setup: Steam Deck in Gaming Mode, step by step
+
+This is the exact setup that passed every check on 2026-12-05. Follow it to get the same result.
+
+**Hardware and software**
+
+- Steam Deck OLED, SteamOS, in its dock, HDMI to a TV.
+- One Polymega GC01 light gun (camera and serial cable) plugged into the dock's USB ports.
+- A Steam Controller (2nd generation) for player 2, paired with the Deck.
+- Open Raven v1.1.4 with the two patched libraries (`rio2pad.so`, `ravengfx.so`), added to Steam
+  as a non-Steam game whose launch option calls Open Raven's launcher with `%command%`.
+- The one-time set-up above, done once in Desktop Mode (`check` says `ready: yes`).
+
+**Steam Input layout for the game** (same for the Deck's own controls and the Steam Controller):
+a gamepad layout with the **gyro set to mouse** (the layout already used on the Deck). The game sees
+the buttons as a gamepad and the gyro as the mouse. While the gun is live the game sends the mouse
+to the player whose gamepad was used last, so the gyro aims player 2, not the gun's player.
+
+**Two players: the gun and a Steam Controller**
+
+1. Switch to Gaming Mode with the gun plugged in. Start Halo: Fireteam Raven from Steam.
+2. The calibration screen appears on the TV. Sweep the gun across the screen, then shoot the 9
+   targets (about 40 seconds). The game then starts with the white frame around the picture.
+3. Press side button 3 on the gun: the gun joins as **player 1**. Trigger fires; aim off the
+   screen and pull the trigger to reload.
+4. Press any button on the Steam Controller: it takes **player 2** (`last_play.log` shows
+   `light gun: ... is now player 2`). Press Start on it to join. Move the controller to aim
+   with its gyro.
+
+**One player, handheld, no gun**
+
+1. Unplug the gun (or undock). Start the game from Steam as usual.
+2. No calibration and no frame: the launcher sees no gun and starts the game exactly as before,
+   at 1280x800 and 60 fps. The Deck's own controls are **player 1** and its gyro aims.
+
+**Results on 2026-12-05**
+
+| Check | Result |
+|---|---|
+| Calibration in Gaming Mode | Pass: screen shown on the TV, 9 targets in 36 s, fit error mean 21 px, worst 35 px (1280 px wide picture) |
+| Gun as player 1 | Pass: joined with side button 3, aim and trigger in the game, camera 60 fps, lock mostly 100%, no serial errors (the port lock fix holds) |
+| Steam Controller (2nd gen) as player 2 | Pass: took player 2 on its first button press, joined with Start, gyro aiming |
+| Fresh handheld start without the gun | Pass: player 1 on the Deck's controls with gyro aiming, 1280x800, 60 fps |
+
+Seen in that run: on the TV, Gamescope gave the game 1280x720 and it ran at a steady 30 fps.
+It played fine; it is likely the TV mode or a Gamescope frame limit, not the gun, and is not looked
+into yet. In handheld the game runs at 60 fps.
 
 ## Settings: `gc01.conf`
 

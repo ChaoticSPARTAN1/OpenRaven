@@ -78,7 +78,10 @@ def _try_open(index, width, height, fps):
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
     cap.set(cv2.CAP_PROP_FPS, fps)
     cap.set(cv2.CAP_PROP_FOURCC, mjpg)
-    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+    # Keep the queue short so read() returns a fresh frame.  On Linux (V4L2) one buffer halves the
+    # frame rate: the kernel has nowhere to put the next frame while we hold the only buffer
+    # (measured on SteamOS: 1 buffer = 30 fps, 2 buffers = 60 fps).
+    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1 if sys.platform.startswith("win") else 2)
     return cap
 
 

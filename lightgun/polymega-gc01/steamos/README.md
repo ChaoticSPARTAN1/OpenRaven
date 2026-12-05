@@ -127,8 +127,8 @@ which pad is which player.
 | Aim offset | Calibrate again from where you will play; stand far enough back that the whole frame stays in the camera's view |
 | Player 2 does not join | `last_play.log`: `light gun: ... is now player 2` after pressing a button on that pad |
 
-Known so far: on SteamOS the camera delivers 30 fps (60 fps on Windows). Tracking and aim were
-still good in the Desktop test. The feed can drop for a moment while the game loads
+The camera runs at 60 fps on SteamOS. (The first Desktop test ran at 30 fps: the driver asked
+for a single capture buffer, which halves the rate on Linux. It now asks for two.) The feed can drop for a moment while the game loads
 (`light gun feed stopped` followed by `live` again), which has no effect on play.
 
 ## Files

@@ -42,4 +42,5 @@ lightgun/polymega-gc01/.venv/
 lightgun/polymega-gc01/calibration*.json
 lightgun/polymega-gc01/backups/
 lightgun/polymega-gc01/captures/
+lightgun/polymega-gc01/logs/
 lightgun/**/__pycache__/

@@ -413,7 +413,12 @@ class Driver:
         if a.exposure is not None:
             self.exposure_saved = set_exposure(self.cap, a.exposure)
         self.gun = FakeGun() if a.no_serial else GunLink(baud=a.baud).start()
-        self.out = open_output(dry=a.dry_run, echo=a.dry_run)
+        if a.feed and not a.dry_run:
+            from pmgun.feedout import FeedOutput
+            self.out = FeedOutput(a.feed, lambda: self.outer, a.feed_player)
+            print("sending the gun to Open Raven's gun feed %s as player %d (the system pointer is left alone)" % (a.feed, a.feed_player))
+        else:
+            self.out = open_output(dry=a.dry_run, echo=a.dry_run)
         self.follow_game()                               # idle (frame hidden) until the game window is in front
         if not a.no_overlay:
             ov = BorderOverlay(self.rects())
@@ -735,6 +740,10 @@ def main():
     ap.add_argument("--blackout", action="store_true", help="black out the screen outside the game picture")
     ap.add_argument("--no-overlay", action="store_true", help="draw no border (the game draws its own)")
     ap.add_argument("--dry-run", action="store_true", help="print mouse/key actions instead of sending them")
+    ap.add_argument("--feed", metavar="FILE",
+                    help="Linux / SteamOS: write the gun into Open Raven's gun feed file (RIO2PAD_GUNFEED) instead of moving "
+                         "the system pointer; use with --no-overlay (the game draws the border) and --rect = the game picture")
+    ap.add_argument("--feed-player", type=int, default=1, choices=(1, 2, 3, 4), help="player the gun plays with --feed (default 1)")
     ap.add_argument("--calibrate", action="store_true", help="run the calibration screen first, then start the driver")
     ap.add_argument("--calibrate-if-needed", action="store_true", help="the same, but only when there is no calibration yet")
     ap.add_argument("--calibration", help="calibration file (default calibration.json next to this script)")
@@ -756,6 +765,9 @@ def main():
     ap.add_argument("--selftest-size", default="1920x1080")
     ap.add_argument("--check", action="store_true", help="report what is found and exit")
     a = ap.parse_args()
+    if a.feed:
+        import signal          # stopped by its launcher: run the normal shutdown (releases the gun's buttons)
+        signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     if not a.profile and os.path.exists(os.path.join(HERE, "profiles", "default.json")):
         a.profile = os.path.join(HERE, "profiles", "default.json")
     prof = load_profile(a.profile)

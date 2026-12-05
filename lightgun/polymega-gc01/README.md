@@ -14,7 +14,7 @@ Nothing in OpenRaven itself is changed. The game is used in its default
 |---|---|
 | Tested with | OpenRaven v1.1.4 on Windows 11, one GC01 gun, a 3440x1440 monitor, Python 3.14 |
 | Works | Aim, fire, reload (button or shoot off-screen), grenade, start, coin, F1 menu |
-| Not tested yet | Linux and Steam Deck (the code has Linux parts, but they have never been run) |
+| SteamOS / Linux | See [`steamos/README.md`](steamos/README.md): the game draws the frame and the gun plays its own player. Tested in Desktop Mode on a docked Steam Deck; Gaming Mode not yet |
 | Players | One gun, player 1. The mouse can only drive one player |
 
 Contributed by ChaoticSPARTAN1. Not affiliated with or endorsed by Playmaji

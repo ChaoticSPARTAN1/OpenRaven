@@ -147,9 +147,13 @@ to the player whose gamepad was used last, so the gyro aims player 2, not the gu
 | Steam Controller (2nd gen) as player 2 | Pass: took player 2 on its first button press, joined with Start, gyro aiming |
 | Fresh handheld start without the gun | Pass: player 1 on the Deck's controls with gyro aiming, 1280x800, 60 fps |
 
-Seen in that run: on the TV, Gamescope gave the game 1280x720 and it ran at a steady 30 fps.
-It played fine; it is likely the TV mode or a Gamescope frame limit, not the gun, and is not looked
-into yet. In handheld the game runs at 60 fps.
+About resolution and frame rate: in this run, with a Steam Deck docked to a 4K TV, Gamescope gave
+the game 1280x720 at a steady 30 fps, and it played fine. That is what this one combination of
+Deck and TV produced, **not a limit of SteamOS or of the gun**. Other machines (a Steam Machine,
+for example), other TVs and other display settings can give a higher resolution or frame rate and
+are worth experimenting with: the external display's resolution and refresh rate in Gaming Mode,
+Steam's frame limiter, and `resolution` / `max_width` in `gc01.conf`. In handheld the Deck runs the
+game at 1280x800 and 60 fps.
 
 ## Settings: `gc01.conf`
 

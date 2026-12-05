@@ -131,6 +131,15 @@ else:
         def __init__(self, port, baud, dtr=True, rts=True, timeout_ms=20):
             self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
             self.port = port
+            # Exclusive use (TIOCEXCL): other programs' opens now fail with EBUSY.  Without it, a
+            # program that probes serial ports from its own session without O_NOCTTY (Wine/Proton's
+            # COM port scan does, e.g. a Proton app starting in Gaming Mode) makes the port its
+            # controlling terminal; when it exits the kernel hangs the port up and every read here
+            # fails with EIO.  Harmless if refused.
+            try:
+                fcntl.ioctl(self.fd, termios.TIOCEXCL)
+            except OSError:
+                pass
             self.timeout = timeout_ms / 1000.0
             self.set_baud(baud, dtr, rts)
             self._low_latency()

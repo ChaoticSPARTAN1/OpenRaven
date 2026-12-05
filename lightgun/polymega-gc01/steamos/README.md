@@ -8,7 +8,8 @@ the gun the game starts exactly as before.
 | | |
 |---|---|
 | Tested (2026-12-05) | Steam Deck OLED docked to a 4K TV, SteamOS, Desktop Mode, started from a terminal and from Steam: gun found, calibration (9 targets), driver, white frame drawn by the game, aim (reported accurate), trigger, reload, grenade, start, coin. Player 2 joining through a used gamepad (virtual test pad). Game without the gun unchanged |
-| Not yet tested | Gaming Mode (Gamescope) with the gun; a Steam Controller's gyro aiming player 2 in Gaming Mode; a Steam Machine |
+| Gaming Mode (2026-12-05) | Calibration screen shown on the TV, calibration OK (mean error 21 px); a real Steam Controller joined as player 2 and aimed with its gyro. The gun's aim and buttons did not reach the game: another program's serial port scan hung up the gun's port. Fixed (see Troubleshooting); retest pending |
+| Not yet tested | Gaming Mode gun play after that fix; a Steam Machine |
 | Players | The gun is player 1. Gamepads start at player 2 |
 
 ## How it works on SteamOS
@@ -125,6 +126,7 @@ which pad is which player.
 | Game starts without the gun | `steamos.log`: the reason is in the `detect:` line |
 | No calibration screen in Gaming Mode | `calibration.log`: `STEAM_GAME=... on window` must appear |
 | Aim offset | Calibrate again from where you will play; stand far enough back that the whole frame stays in the camera's view |
+| Gaming Mode: calibration works, but no aim or buttons in the game | `driver.log`: `gun serial: [Errno 5] Input/output error`. Another program (Wine/Proton's COM port scan, e.g. a Proton app starting with Gaming Mode) opened the gun's port and hung it up when it exited. The driver now opens the port for itself only and reopens it if it fails anyway (`(reopened Nx)` in `driver.log`) |
 | Player 2 does not join | `last_play.log`: `light gun: ... is now player 2` after pressing a button on that pad |
 
 The camera runs at 60 fps on SteamOS. (The first Desktop test ran at 30 fps: the driver asked

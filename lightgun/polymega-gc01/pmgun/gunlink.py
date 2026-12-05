@@ -68,6 +68,7 @@ class GunLink:
         self.replies = 0
         self.bad = 0
         self.error = None
+        self.reopened = 0                   # times the port was opened again after failing
         self.open = False
         self._stop = False
         self._thread = None
@@ -95,13 +96,31 @@ class GunLink:
         return stick_norm(*self.stick_raw)
 
     def _run(self):
-        try:
-            sp = SerialPort(self.port, self.baud, dtr=True, rts=True, timeout_ms=2)
-        except OSError as e:
-            self.error = str(e)
-            return
-        self.open = True
+        """Poll the gun.  If the port fails (hung up by another program, a USB hiccup, the gun
+        unplugged and plugged back in), release the buttons, close it and open it again."""
         log = open(self.log_path, "a") if self.log_path else None
+        try:
+            while not self._stop:
+                try:
+                    self._poll(log)
+                except OSError as e:
+                    self.error = str(e)
+                if self._stop:
+                    break
+                if self.buttons:
+                    self._update(0, *self.stick_raw, now=time.time())
+                time.sleep(0.5)
+                self.port = find_gun_port() or self.port   # it may come back as another ttyUSBn
+        finally:
+            if log:
+                log.close()
+
+    def _poll(self, log):
+        sp = SerialPort(self.port, self.baud, dtr=True, rts=True, timeout_ms=2)
+        self.open = True
+        if self.error:
+            self.error = None
+            self.reopened += 1
         n, t_rate = 0, time.time()
         try:
             while not self._stop:
@@ -124,13 +143,9 @@ class GunLink:
                 if now - t_rate >= 1.0:
                     self.rate = n / (now - t_rate)
                     n, t_rate = 0, now
-        except OSError as e:
-            self.error = str(e)
         finally:
             self.open = False
             sp.close()
-            if log:
-                log.close()
 
     def _update(self, buttons, x, y, now):
         changed = buttons ^ self.buttons
@@ -148,5 +163,6 @@ class GunLink:
             return "gun serial: opening %s" % self.port
         if self.replies == 0:
             return "gun serial %s: no answer to the state poll" % self.port
-        return "gun serial %s: %.0f polls/s   buttons %02X   stick %3d,%3d" % (
-            self.port, self.rate, self.buttons, self.stick_raw[0], self.stick_raw[1])
+        return "gun serial %s: %.0f polls/s   buttons %02X   stick %3d,%3d%s" % (
+            self.port, self.rate, self.buttons, self.stick_raw[0], self.stick_raw[1],
+            "   (reopened %dx)" % self.reopened if self.reopened else "")
